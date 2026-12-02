@@ -2678,4 +2678,9 @@
     <plurals name="framecap_saved">
         <item quantity="other">%1$d frame disimpan ke galeri</item>
     </plurals>
+    <string name="timeline_tracks">Tampilan track</string>
+    <string name="timeline_layers">Tampilan layer</string>
+    <string name="timeline_magnet">Track utama magnetik</string>
+    <string name="timeline_magnet_on">Track utama magnetik aktif</string>
+    <string name="timeline_magnet_off">Track utama bebas</string>
 </resources>

@@ -5,15 +5,22 @@ import android.graphics.Bitmap
 import android.media.MediaMetadataRetriever
 import android.net.Uri
 import app.absentmotion.export.MediaStoreExport
+import androidx.compose.ui.graphics.ImageBitmap
 import app.absentmotion.library.openableUri
+import app.absentmotion.platform.asImageBitmap
 import app.absentmotion.platform.scaledFrame
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.concurrent.ConcurrentSkipListMap
 
 enum class FrameFormat(val label: String, val mime: String, val extension: String, val compress: Bitmap.CompressFormat, val quality: Int) {
     Jpg("JPG", "image/jpeg", "jpg", Bitmap.CompressFormat.JPEG, 95),
@@ -51,4 +58,75 @@ suspend fun saveFrames(
         retriever.release()
     }
     saved
+}
+
+class FrameScrub private constructor(private val retriever: MediaMetadataRetriever) {
+    private val lock = Mutex()
+    private var closed = false
+
+    suspend fun frame(timeUs: Long, side: Int, exact: Boolean): ImageBitmap? = lock.withLock {
+        if (closed) return@withLock null
+        withContext(Dispatchers.IO) {
+            runCatching {
+                retriever.scaledFrame(timeUs, if (exact) MediaMetadataRetriever.OPTION_CLOSEST else MediaMetadataRetriever.OPTION_CLOSEST_SYNC, side, side)?.asImageBitmap()
+            }.getOrNull()
+        }
+    }
+
+    fun close() {
+        CoroutineScope(Dispatchers.IO).launch {
+            lock.withLock {
+                closed = true
+                runCatching { retriever.release() }
+            }
+        }
+    }
+
+    companion object {
+        suspend fun open(context: Context, uri: Uri): FrameScrub? = withContext(Dispatchers.IO) {
+            val retriever = MediaMetadataRetriever()
+            try {
+                retriever.setDataSource(context, Uri.parse(openableUri(uri.toString())))
+                FrameScrub(retriever)
+            } catch (_: Exception) {
+                runCatching { retriever.release() }
+                null
+            }
+        }
+    }
+}
+
+class StillCache {
+    private val stills = ConcurrentSkipListMap<Long, ImageBitmap>()
+
+    fun nearest(timeUs: Long): ImageBitmap? {
+        val below = stills.floorEntry(timeUs)
+        val above = stills.ceilingEntry(timeUs)
+        return when {
+            below == null -> above?.value
+            above == null -> below.value
+            timeUs - below.key <= above.key - timeUs -> below.value
+            else -> above.value
+        }
+    }
+
+    suspend fun fill(context: Context, uri: Uri, durationUs: Long, side: Int = 160, most: Int = 200) = withContext(Dispatchers.IO) {
+        if (durationUs <= 0) return@withContext
+        val step = maxOf(500_000L, durationUs / most)
+        val retriever = MediaMetadataRetriever()
+        try {
+            retriever.setDataSource(context, Uri.parse(openableUri(uri.toString())))
+            var time = 0L
+            while (time < durationUs) {
+                currentCoroutineContext().ensureActive()
+                runCatching { retriever.scaledFrame(time, MediaMetadataRetriever.OPTION_CLOSEST_SYNC, side, side) }.getOrNull()?.let { stills[time] = it.asImageBitmap() }
+                time += step
+            }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: Exception) {
+        } finally {
+            runCatching { retriever.release() }
+        }
+    }
 }

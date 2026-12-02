@@ -2738,4 +2738,9 @@
         <item quantity="one">%1$d frame saved to the gallery</item>
         <item quantity="other">%1$d frames saved to the gallery</item>
     </plurals>
+    <string name="timeline_tracks">Track view</string>
+    <string name="timeline_layers">Layer view</string>
+    <string name="timeline_magnet">Magnetic main track</string>
+    <string name="timeline_magnet_on">Main track is magnetic</string>
+    <string name="timeline_magnet_off">Main track is free</string>
 </resources>

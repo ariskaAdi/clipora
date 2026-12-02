@@ -31,8 +31,11 @@ and keeps its engine and features. See [Credits](#credits).
   any of them before adding. **Other apps** opens the system picker when your media lives somewhere else.
 - **Added clips go to the end.** In the editor, new photos and videos join the end of your existing clips instead of
   stacking on top of them. Drag a clip if you do want it layered. Sounds still go in at the playhead.
+- **A track timeline.** Clips that follow one another share one track, and a clip that overlaps another goes one track
+  up, as in CapCut. Hold a clip to drag it to another time or track, and drag its handles to trim it. The magnetic main
+  track keeps clips back to back. The layer view, with keyframes and one row per layer, is one tap away.
 - **Frame capture.** A tool of its own, outside the editor. Choose a video, drag along the strip or step frame by frame,
-  and tap **Capture** as many times as you like. Remove the frames you don't want, choose JPG or PNG, then **Save all**.
+  and tap **Capture** as many times as you like. The preview follows your finger as you drag. Remove the frames you don't want, choose JPG or PNG, then **Save all**.
   The frames go straight to your gallery at full size, and no project is created.
 - **A new home screen.** A big **New project** button, a grid of shortcuts to the tools (Trim, Compress, Extract audio,
   Make a GIF, Frame capture, Templates, Import project, All tools) and your projects underneath.

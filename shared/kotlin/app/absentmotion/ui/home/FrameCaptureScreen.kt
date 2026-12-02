@@ -63,6 +63,8 @@ import app.absentmotion.i18n.Ltr
 import app.absentmotion.platform.LocalContext
 import app.absentmotion.platform.rememberStorageAccess
 import app.absentmotion.tools.FrameFormat
+import app.absentmotion.tools.FrameScrub
+import app.absentmotion.tools.StillCache
 import app.absentmotion.tools.clock
 import app.absentmotion.tools.frameSide
 import app.absentmotion.tools.frameStepUs
@@ -72,6 +74,8 @@ import app.absentmotion.ui.export.ExportIcons
 import app.absentmotion.ui.theme.Am
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.launch
 
 private class Shot(val timeUs: Long, val thumb: ImageBitmap?)
@@ -205,9 +209,22 @@ private fun FrameScrubber(uri: Uri, durationUs: Long, at: Long, marks: List<Long
         value = videoStills(context, uri, List(STRIP_FRAMES) { ((it + 0.5) * durationUs / STRIP_FRAMES).toLong() }, 160)
     }
     var still by remember { mutableStateOf<ImageBitmap?>(null) }
-    LaunchedEffect(at) {
-        delay(90)
-        videoStills(context, uri, listOf(at), 720, exact = true).firstOrNull()?.let { still = it }
+    val target by rememberUpdatedState(at)
+    val cache = remember(uri) { StillCache() }
+    val scrub by produceState<FrameScrub?>(null, uri) {
+        val opened = FrameScrub.open(context, uri)
+        value = opened
+        awaitDispose { opened?.close() }
+    }
+    LaunchedEffect(uri, durationUs) { cache.fill(context, uri, durationUs) }
+    LaunchedEffect(scrub) {
+        val reader = scrub ?: return@LaunchedEffect
+        snapshotFlow { target }.collectLatest { time ->
+            cache.nearest(time)?.let { still = it }
+            reader.frame(time, 480, exact = false)?.let { still = it }
+            delay(140)
+            reader.frame(time, 720, exact = true)?.let { still = it }
+        }
     }
     Column(Modifier.fillMaxWidth()) {
         Box(Modifier.fillMaxWidth().height(240.dp).clip(RoundedCornerShape(12.dp)).background(Am.Scrim), contentAlignment = Alignment.Center) {

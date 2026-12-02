@@ -36,6 +36,8 @@ class AppSettings(private val context: Context) {
     private var playbackSpeedState by mutableIntStateOf(prefs.getInt("playbackSpeed", 4).takeIf { it in listOf(1, 2, 4) } ?: 4)
     private var xmlUploadState by mutableStateOf(prefs.getBoolean("xmlUpload", false))
     private var vibrationState by mutableStateOf(prefs.getBoolean("trimLimitVibration", true))
+    private var trackTimelineState by mutableStateOf(prefs.getBoolean("trackTimeline", true))
+    private var magneticTrackState by mutableStateOf(prefs.getBoolean("magneticTrack", true))
     private var basicTransformState by mutableStateOf(prefs.getBoolean("basicTransform", true))
     private var rotate3dState by mutableStateOf(prefs.getBoolean("rotate3d", false))
     private var rotateFreeState by mutableStateOf(prefs.getBoolean("rotateFree", false))
@@ -135,6 +137,14 @@ class AppSettings(private val context: Context) {
     var ffampAsked: Boolean
         get() = ffampAskedState
         set(value) { ffampAskedState = value; prefs.edit().putBoolean("ffampAsked", value).apply() }
+
+    var trackTimeline: Boolean
+        get() = trackTimelineState
+        set(value) { trackTimelineState = value; prefs.edit().putBoolean("trackTimeline", value).apply() }
+
+    var magneticTrack: Boolean
+        get() = magneticTrackState
+        set(value) { magneticTrackState = value; prefs.edit().putBoolean("magneticTrack", value).apply() }
 
     var vibration: Boolean
         get() = vibrationState

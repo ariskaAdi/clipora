@@ -6,6 +6,17 @@ All notable changes to AbsentMotion are listed here, newest first. The format fo
 Versions before 2.0.0 were never published or numbered. The entry for 1.0.0 stands for the feature set as it stood on
 2026-10-12.
 
+## [5.2.5] - 2026-12-02
+
+### Added
+
+- **Track view in the editor**. Clips that follow one another share one track, as in CapCut. A clip that overlaps another goes one track up and shows on top of it. Sounds get their own tracks underneath. Tap a clip to select it, drag its white handles to trim it, and hold it to drag it to another time or track. Pinch to zoom. The Layer view button switches back to one row per layer, with keyframes, visibility, locks and multi-select.
+- **Magnetic main track**. With the magnet on, clips on the main track stay back to back: trimming one moves the clips after it, and dropping a clip on the main track slots it in between the others. Tap the magnet to turn it off.
+
+### Changed
+
+- **Frame capture preview** follows your finger. While you drag, a quick preview shows at once, and the exact frame follows as soon as you stop. The video is opened once instead of for every frame.
+
 ## [5.2.4] - 2026-11-28
 
 ### Added

@@ -1,0 +1,3 @@
+Track view in the editor: clips that follow one another share one track, and overlapping clips go one track up, as in CapCut. Hold a clip to move it, drag its handles to trim it.
+Magnetic main track keeps clips back to back. Tap the magnet to turn it off.
+Frame capture preview follows your finger while you drag.
